@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>5C Warm-up Video 制作进展汇报 (完全可编辑版)</title>
 <!-- 引入 SortableJS 拖拽库 -->
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js "></script>
 
 <style>
 /* ================= 基础样式 ================= */
@@ -17,9 +17,11 @@ body { margin: 0; background: #f5f6f8; color: #222; padding-bottom: 100px; }
 /* ================= 交互控件样式 (拖拽、删除、增加) ================= */
 .drag-handle { cursor: grab; color: #999; font-size: 16px; user-select: none; padding: 5px; font-weight: bold; }
 .drag-handle:active { cursor: grabbing; }
-.delete-btn { cursor: pointer; color: #E83927; font-size: 16px; padding: 5px; background: none; border: none; }
+.delete-btn, .copy-btn { cursor: pointer; color: #E83927; font-size: 16px; padding: 5px; background: none; border: none; }
+.copy-btn { color: #5C85C5; }
 .delete-btn:hover { color: #c00; font-weight: bold; }
-.action-bar { position: absolute; top: 10px; right: 10px; display: flex; gap: 10px; opacity: 0; transition: opacity 0.2s; z-index: 10; background: rgba(255,255,255,0.9); padding: 2px 8px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.copy-btn:hover { color: #2b5797; font-weight: bold; }
+.action-bar { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; opacity: 0; transition: opacity 0.2s; z-index: 10; background: rgba(255,255,255,0.9); padding: 2px 8px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
 .draggable-item { position: relative; transition: transform 0.2s; }
 .draggable-item:hover > .action-bar { opacity: 1; }
 .add-btn { display: block; width: 100%; padding: 15px; margin-top: 15px; text-align: center; border: 2px dashed #ccc; border-radius: 15px; background: transparent; color: #888; font-size: 16px; cursor: pointer; transition: all 0.2s; }
@@ -47,7 +49,7 @@ body { margin: 0; background: #f5f6f8; color: #222; padding-bottom: 100px; }
 .upload-slot:hover { border-color: #777; }
 .upload-slot label { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #999; text-align: center; padding: 10px; }
 .upload-slot input { display: none; }
-.upload-slot img { width: 100%; height: 100%; object-fit: contain; display: none; position: relative; z-index: 1; }
+.upload-slot img { width: 100%; height: 100%; object-fit: contain; display: none; position: relative; z-index: 1; cursor: zoom-in; }
 /* 清空图片按钮 */
 .clear-img-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; z-index: 10; display: none; }
 .clear-img-btn:hover { background: #E83927; }
@@ -75,196 +77,245 @@ body { margin: 0; background: #f5f6f8; color: #222; padding-bottom: 100px; }
 
 /* 提示窗 */
 #save-toast { position: fixed; bottom: 20px; right: 20px; background: #3FA85B; color: white; padding: 10px 20px; border-radius: 8px; opacity: 0; transition: opacity 0.3s; z-index: 9999; pointer-events: none; }
+
+/* ================= 新增功能样式 ================= */
+/* 编辑模式下的全局工具栏 */
+.global-toolbar { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; gap: 10px; background: rgba(255,255,255,0.95); padding: 8px 15px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+.toolbar-btn { background: #5C85C5; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 14px; transition: background 0.2s; }
+.toolbar-btn:hover { background: #4a6fa5; }
+
+/* 汇报模式隐藏控制 */
+body.presentation-mode .global-toolbar,
+body.presentation-mode .action-bar,
+body.presentation-mode .add-btn,
+body.presentation-mode .clear-img-btn { display: none !important; }
+body.presentation-mode .section { border: none !important; margin: 25px 0 !important; }
+body.presentation-mode [contenteditable="true"] { pointer-events: none; background: transparent !important; box-shadow: none !important; }
+
+/* 汇报模式下底部浮动控制栏（返回编辑 + 导出PDF） */
+#presentation-toolbar { position: fixed; bottom: 30px; right: 30px; z-index: 10000; display: none; gap: 15px; background: rgba(0,0,0,0.8); padding: 12px 25px; border-radius: 35px; box-shadow: 0 5px 20px rgba(0,0,0,0.4); }
+body.presentation-mode #presentation-toolbar { display: flex; }
+.pres-btn { background: white; color: #333; border: none; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 15px; font-weight: bold; transition: background 0.2s; }
+.pres-btn:hover { background: #f0f0f0; }
+.pres-btn.pdf-btn { background: #3FA85B; color: white; }
+.pres-btn.pdf-btn:hover { background: #348e4d; }
+
+/* 图片灯箱放大预览 */
+#image-lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+#image-lightbox img { max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.5); }
+
+/* PDF 打印优化：彩色、无页眉页脚、另存为PDF */
+@media print {
+    @page { margin: 10mm; size: auto; }
+    body { background: white !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .global-toolbar, .action-bar, .add-btn, .clear-img-btn, #presentation-toolbar { display: none !important; }
+    .section { border: none !important; margin: 15px 0 !important; padding: 0 !important; page-break-inside: avoid; }
+    .card, .character-card, .c-card, .road-card, .process-card { box-shadow: none !important; border: 1px solid #ddd !important; page-break-inside: avoid; }
+}
 </style>
 </head>
 
 <body>
 
+<!-- 编辑模式下的全局工具栏 -->
+<div class="global-toolbar">
+    <button class="toolbar-btn" onclick="togglePresentationMode()">📺 进入汇报模式</button>
+</div>
+
+<!-- 汇报模式下显示的底部浮动工具栏 -->
+<div id="presentation-toolbar">
+    <button class="pres-btn pdf-btn" onclick="exportPDF()">🖨️ 另存为 PDF (彩色无页眉)</button>
+    <button class="pres-btn" onclick="togglePresentationMode()">← 返回编辑模式</button>
+</div>
+
+<!-- 图片放大灯箱 -->
+<div id="image-lightbox" onclick="this.style.display='none'"><img id="lightbox-img" src=""></div>
+
 <div id="save-toast">页面已自动保存 ✓</div>
 
 <!-- Header (不可拖拽，但文字可修改) -->
 <div class="header">
-    <h1 contenteditable="true">5C Warm-up Video 制作进展汇报</h1>
-    <p contenteditable="true">Build CPSD Together</p>
+<h1 contenteditable="true">5C Warm-up Video 制作进展汇报</h1>
+<p contenteditable="true">Build CPSD Together</p>
 </div>
 
 <!-- ================= 核心内容区 (包含大 Section 的拖拽) ================= -->
 <div class="container" id="main-content">
-    
-    <div id="sections-container">
-        <!-- 第1部分：Logo -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">1. 视觉设计｜5C Logo</div>
-            <div class="card logo-layout">
-                <div class="upload-slot" data-name="logo">
-                    <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                    <label>
-                        <input type="file" accept="image/*" onchange="previewImage(this)">
-                        <span contenteditable="true">点击上传5C Logo图片</span>
-                        <img>
-                    </label>
-                </div>
-                <div>
-                    <h2 contenteditable="true">5C Visual Identity</h2>
-                    <p contenteditable="true">5C Logo融合五种颜色，代表CPSD团队推动创新与协作的五种关键行为：</p>
-                    <p contenteditable="true">🔴 Communication<br>🟣 Compassion<br>🔵 Creativity<br>🟡 Collaboration<br>🟢 Curiosity</p>
-                </div>
-            </div>
-        </div>
 
-        <!-- 第2部分：人物 -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">2. Warm-up Video 人物设定</div>
-            <div class="characters sortable-container" id="characters-grid">
-                <div class="character-card draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="upload-slot" data-name="bob">
-                        <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                        <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Bob图片</span><img></label>
-                    </div>
-                    <h3 contenteditable="true">Bob｜团队成员代表</h3>
-                    <p contenteditable="true">团队成员的缩影。<br>从被引导者逐渐成为5C践行者。</p>
-                </div>
-                <div class="character-card draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="upload-slot" data-name="littlec">
-                        <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                        <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Little C图片</span><img></label>
-                    </div>
-                    <h3 contenteditable="true">Little C｜5C精神化身</h3>
-                    <p contenteditable="true">通过启发、引导和鼓励，帮助团队找到解决问题的方法。</p>
-                </div>
-                <div class="character-card draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="upload-slot" data-name="manager">
-                        <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                        <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Manager图片</span><img></label>
-                    </div>
-                    <h3 contenteditable="true">Manager｜团队管理者</h3>
-                    <p contenteditable="true">通过Compassion展现领导力，在理解、支持和鼓励中带领团队共同成长。</p>
-                </div>
-            </div>
-            <button class="add-btn" onclick="addCharacter()">+ 增加人物卡片</button>
-        </div>
+<div id="sections-container">
+<!-- 第1部分：Logo -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">1. 视觉设计｜5C Logo</div>
+<div class="card logo-layout">
+<div class="upload-slot" data-name="logo">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label>
+<input type="file" accept="image/*" onchange="previewImage(this)">
+<span contenteditable="true">点击上传5C Logo图片</span>
+<img onclick="openLightbox(this)">
+</label>
+</div>
+<div>
+<h2 contenteditable="true">5C Visual Identity</h2>
+<p contenteditable="true">5C Logo融合五种颜色，代表CPSD团队推动创新与协作的五种关键行为：</p>
+<p contenteditable="true">🔴 Communication<br>🟣 Compassion<br>🔵 Creativity<br>🟡 Collaboration<br>🟢 Curiosity</p>
+</div>
+</div>
+</div>
 
-        <!-- 第3部分：故事情节 -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">3. 故事情节｜Build CPSD Together</div>
-            <div class="card">
-                <div class="upload-slot" data-name="cover">
-                    <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                    <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传视频封面 / 主视觉</span><img></label>
-                </div>
-                <div class="story-text" style="margin-top:20px;">
-                    <p contenteditable="true">本动画讲述Bob和团队成员在巨型积木世界中共同搭建CPSD四个字母的过程。</p>
-                    <p contenteditable="true">在搭建过程中，团队不断遇到各种挑战：沟通不一致、成员失误、传统方式受限、团队协作困难以及面对AI工具时的不确定。</p>
-                    <p contenteditable="true">代表5C精神的小C不会直接替团队解决问题，而是通过启发和引导，帮助大家找到更好的工作方式。</p>
-                    <p contenteditable="true">Bob也在一次次挑战中成长，从被引导者逐渐成为5C践行者，并最终影响身边更多团队成员。</p>
-                    <p contenteditable="true">最终，团队成功点亮CPSD，展现：<br><br><b contenteditable="true">Think in 5C, Build Better CPSD</b></p>
-                </div>
-            </div>
-        </div>
+<!-- 第2部分：人物 -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">2. Warm-up Video 人物设定</div>
+<div class="characters sortable-container" id="characters-grid">
+<div class="character-card draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="upload-slot" data-name="bob">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Bob图片</span><img onclick="openLightbox(this)"></label>
+</div>
+<h3 contenteditable="true">Bob｜团队成员代表</h3>
+<p contenteditable="true">团队成员的缩影。<br>从被引导者逐渐成为5C践行者。</p>
+</div>
+<div class="character-card draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="upload-slot" data-name="littlec">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Little C图片</span><img onclick="openLightbox(this)"></label>
+</div>
+<h3 contenteditable="true">Little C｜5C精神化身</h3>
+<p contenteditable="true">通过启发、引导和鼓励，帮助团队找到解决问题的方法。</p>
+</div>
+<div class="character-card draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="upload-slot" data-name="manager">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传Manager图片</span><img onclick="openLightbox(this)"></label>
+</div>
+<h3 contenteditable="true">Manager｜团队管理者</h3>
+<p contenteditable="true">通过Compassion展现领导力，在理解、支持和鼓励中带领团队共同成长。</p>
+</div>
+</div>
+<button class="add-btn" onclick="addCharacter()">+ 增加人物卡片</button>
+</div>
 
-        <!-- 第4部分：五个C -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">4. 五个C剧情设计</div>
-            <div class="c-grid sortable-container" id="c-grid">
-                <div class="c-card red draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <h3 contenteditable="true">🔴 Communication</h3>
-                    <p contenteditable="true"><b>挑战：</b><br>团队因对工程图理解不同，各自施工导致搭建混乱。</p>
-                    <p contenteditable="true"><b>解决：</b><br>小C帮助大家重新沟通，建立共同认知，明确目标，完成第一个字母C。</p>
-                </div>
-                <div class="c-card purple draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <h3 contenteditable="true">🟣 Compassion</h3>
-                    <p contenteditable="true"><b>挑战：</b><br>Bob因失误损坏关键积木，Manager产生责备情绪。</p>
-                    <p contenteditable="true"><b>解决：</b><br>小C提醒Manager运用Compassion理解成员，团队共同修复问题并支持成长。</p>
-                </div>
-                <div class="c-card blue draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <h3 contenteditable="true">🔵 Creativity</h3>
-                    <p contenteditable="true"><b>挑战：</b><br>团队使用传统方式搭建S，无法达到理想效果。</p>
-                    <p contenteditable="true"><b>解决：</b><br>小C鼓励Bob突破惯性思维，通过创新方法找到更好的解决方案。</p>
-                </div>
-                <div class="c-card yellow draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <h3 contenteditable="true">🟡 Collaboration</h3>
-                    <p contenteditable="true"><b>挑战：</b><br>两个小组各自施工，导致D无法拼接。</p>
-                    <p contenteditable="true"><b>解决：</b><br>Bob推动团队统一目标，以One Team方式共同完成搭建。</p>
-                </div>
-                <div class="c-card green draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <h3 contenteditable="true">🟢 Curiosity</h3>
-                    <p contenteditable="true"><b>挑战：</b><br>CPSD完成后无法点亮，需要寻找新的突破方式。</p>
-                    <p contenteditable="true"><b>解决：</b><br>团队主动探索AI工具，通过学习和尝试让CPSD焕发生命力。</p>
-                </div>
-            </div>
-            <button class="add-btn" onclick="addCCard()">+ 增加剧情卡片</button>
-        </div>
+<!-- 第3部分：故事情节 -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">3. 故事情节｜Build CPSD Together</div>
+<div class="card">
+<div class="upload-slot" data-name="cover">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传视频封面 / 主视觉</span><img onclick="openLightbox(this)"></label>
+</div>
+<div class="story-text" style="margin-top:20px;">
+<p contenteditable="true">本动画讲述Bob和团队成员在巨型积木世界中共同搭建CPSD四个字母的过程。</p>
+<p contenteditable="true">在搭建过程中，团队不断遇到各种挑战：沟通不一致、成员失误、传统方式受限、团队协作困难以及面对AI工具时的不确定。</p>
+<p contenteditable="true">代表5C精神的小C不会直接替团队解决问题，而是通过启发和引导，帮助大家找到更好的工作方式。</p>
+<p contenteditable="true">Bob也在一次次挑战中成长，从被引导者逐渐成为5C践行者，并最终影响身边更多团队成员。</p>
+<p contenteditable="true">最终，团队成功点亮CPSD，展现：<br><br><b contenteditable="true">Think in 5C, Build Better CPSD</b></p>
+</div>
+</div>
+</div>
 
-        <!-- 第5部分：Roadmap -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">5. 视频制作流程</div>
-            <div class="roadmap sortable-container" id="roadmap-grid">
-                <div class="road-card done draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="status" contenteditable="true">已完成</div>
-                    <h3 contenteditable="true">故事线写作</h3>
-                    <p contenteditable="true">剧情框架<br>角色设定<br>5C冲突设计</p>
-                </div>
-                <div class="road-card doing draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="status" contenteditable="true">制作中</div>
-                    <h3 contenteditable="true">分镜脚本写作</h3>
-                    <p contenteditable="true">场景拆解<br>镜头设计<br>动作规划</p>
-                </div>
-                <div class="road-card todo draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="status" contenteditable="true">未开始</div>
-                    <h3 contenteditable="true">逐镜头AI生成&剪辑</h3>
-                    <p contenteditable="true">视频生成<br>镜头拼接<br>最终输出</p>
-                </div>
-            </div>
-            <button class="add-btn" onclick="addRoadmap()">+ 增加流程节点</button>
-            <p style="font-size:18px;margin-top:25px;" contenteditable="true">预计完成时间：<b>下周五</b></p>
-        </div>
+<!-- 第4部分：五个C -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">4. 五个C剧情设计</div>
+<div class="c-grid sortable-container" id="c-grid">
+<div class="c-card red draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<h3 contenteditable="true">🔴 Communication</h3>
+<p contenteditable="true"><b>挑战：</b><br>团队因对工程图理解不同，各自施工导致搭建混乱。</p>
+<p contenteditable="true"><b>解决：</b><br>小C帮助大家重新沟通，建立共同认知，明确目标，完成第一个字母C。</p>
+</div>
+<div class="c-card purple draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<h3 contenteditable="true">🟣 Compassion</h3>
+<p contenteditable="true"><b>挑战：</b><br>Bob因失误损坏关键积木，Manager产生责备情绪。</p>
+<p contenteditable="true"><b>解决：</b><br>小C提醒Manager运用Compassion理解成员，团队共同修复问题并支持成长。</p>
+</div>
+<div class="c-card blue draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<h3 contenteditable="true">🔵 Creativity</h3>
+<p contenteditable="true"><b>挑战：</b><br>团队使用传统方式搭建S，无法达到理想效果。</p>
+<p contenteditable="true"><b>解决：</b><br>小C鼓励Bob突破惯性思维，通过创新方法找到更好的解决方案。</p>
+</div>
+<div class="c-card yellow draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<h3 contenteditable="true">🟡 Collaboration</h3>
+<p contenteditable="true"><b>挑战：</b><br>两个小组各自施工，导致D无法拼接。</p>
+<p contenteditable="true"><b>解决：</b><br>Bob推动团队统一目标，以One Team方式共同完成搭建。</p>
+</div>
+<div class="c-card green draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<h3 contenteditable="true">🟢 Curiosity</h3>
+<p contenteditable="true"><b>挑战：</b><br>CPSD完成后无法点亮，需要寻找新的突破方式。</p>
+<p contenteditable="true"><b>解决：</b><br>团队主动探索AI工具，通过学习和尝试让CPSD焕发生命力。</p>
+</div>
+</div>
+<button class="add-btn" onclick="addCCard()">+ 增加剧情卡片</button>
+</div>
 
-        <!-- 第6部分：制作过程展示 -->
-        <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
-            <div class="section-title" contenteditable="true">6. 制作过程展示</div>
-            <div class="process-grid sortable-container" id="process-grid">
-                <div class="process-card draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="upload-slot" data-name="story">
-                        <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                        <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传故事线设计截图</span><img></label>
-                    </div>
-                    <h3 style="margin-top:20px;" contenteditable="true">Step 1｜故事线设计</h3>
-                    <p contenteditable="true">完成剧情框架、角色设定以及5C冲突设计。</p>
-                </div>
-                <div class="process-card draggable-item">
-                    <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
-                    <div class="upload-slot" data-name="storyboard">
-                        <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                        <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传分镜脚本截图</span><img></label>
-                    </div>
-                    <h3 style="margin-top:20px;" contenteditable="true">Step 2｜分镜脚本设计</h3>
-                    <p contenteditable="true">拆解场景、设计镜头和人物动作。</p>
-                </div>
-            </div>
-            <button class="add-btn" onclick="addProcess()">+ 增加展示卡片</button>
-        </div>
-    </div>
-    
-    <button class="add-btn" style="border-color:#5C85C5; color:#5C85C5; font-weight:bold; margin-top:40px;" onclick="addSection()">+ 增加全新大楼层 (Section)</button>
-    <div class="footer" contenteditable="true">Think in 5C, Build Better CPSD</div>
+<!-- 第5部分：Roadmap -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">5. 视频制作流程</div>
+<div class="roadmap sortable-container" id="roadmap-grid">
+<div class="road-card done draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="status" contenteditable="true">已完成</div>
+<h3 contenteditable="true">故事线写作</h3>
+<p contenteditable="true">剧情框架<br>角色设定<br>5C冲突设计</p>
+</div>
+<div class="road-card doing draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="status" contenteditable="true">制作中</div>
+<h3 contenteditable="true">分镜脚本写作</h3>
+<p contenteditable="true">场景拆解<br>镜头设计<br>动作规划</p>
+</div>
+<div class="road-card todo draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="status" contenteditable="true">未开始</div>
+<h3 contenteditable="true">逐镜头AI生成&剪辑</h3>
+<p contenteditable="true">视频生成<br>镜头拼接<br>最终输出</p>
+</div>
+</div>
+<button class="add-btn" onclick="addRoadmap()">+ 增加流程节点</button>
+<p style="font-size:18px;margin-top:25px;" contenteditable="true">预计完成时间：<b>下周五</b></p>
+</div>
+
+<!-- 第6部分：制作过程展示 -->
+<div class="section draggable-item">
+<div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+<div class="section-title" contenteditable="true">6. 制作过程展示</div>
+<div class="process-grid sortable-container" id="process-grid">
+<div class="process-card draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="upload-slot" data-name="story">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传故事线设计截图</span><img onclick="openLightbox(this)"></label>
+</div>
+<h3 style="margin-top:20px;" contenteditable="true">Step 1｜故事线设计</h3>
+<p contenteditable="true">完成剧情框架、角色设定以及5C冲突设计。</p>
+</div>
+<div class="process-card draggable-item">
+<div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+<div class="upload-slot" data-name="storyboard">
+<button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
+<label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传分镜脚本截图</span><img onclick="openLightbox(this)"></label>
+</div>
+<h3 style="margin-top:20px;" contenteditable="true">Step 2｜分镜脚本设计</h3>
+<p contenteditable="true">拆解场景、设计镜头和人物动作。</p>
+</div>
+</div>
+<button class="add-btn" onclick="addProcess()">+ 增加展示卡片</button>
+</div>
+</div>
+
+<button class="add-btn" style="border-color:#5C85C5; color:#5C85C5; font-weight:bold; margin-top:40px;" onclick="addSection()">+ 增加全新大楼层 (Section)</button>
+<div class="footer" contenteditable="true">Think in 5C, Build Better CPSD</div>
 </div>
 
 <!-- ================= 脚本逻辑 ================= -->
@@ -280,18 +331,16 @@ function initSortable() {
         onEnd: triggerSave
     };
 
-    // 绑定最外层的大 Section 拖拽
     if(document.getElementById('sections-container')) {
         Sortable.create(document.getElementById('sections-container'), commonConfig);
     }
-    
-    // 绑定内部各种 Grid / Flex 容器的拖拽
+
     document.querySelectorAll('.sortable-container').forEach(container => {
         Sortable.create(container, commonConfig);
     });
 }
 
-// 2. 图片相关逻辑 (上传与清空)
+// 2. 图片相关逻辑 (上传与清空与放大)
 function previewImage(input) {
     const file = input.files[0];
     if (!file) return;
@@ -303,9 +352,7 @@ function previewImage(input) {
     reader.onload = function (e) {
         const imgSrc = e.target.result;
         try {
-            // 存入 LocalStorage
             localStorage.setItem("img_" + key, imgSrc);
-            // 更新 UI
             box.querySelector("img").src = imgSrc;
             box.querySelector("img").style.display = "block";
             box.querySelector("span").style.display = "none";
@@ -321,11 +368,10 @@ function previewImage(input) {
 function clearImage(btn, event) {
     event.preventDefault(); 
     event.stopPropagation();
-    
+
     const box = btn.closest(".upload-slot");
     const key = box.dataset.name;
-    
-    // 清理数据
+
     localStorage.removeItem("img_" + key);
     box.querySelector("input").value = "";
     box.querySelector("img").src = "";
@@ -335,7 +381,6 @@ function clearImage(btn, event) {
     triggerSave();
 }
 
-// 加载时恢复所有图片
 function restoreImages() {
     document.querySelectorAll(".upload-slot").forEach(box => {
         const key = box.dataset.name;
@@ -349,8 +394,16 @@ function restoreImages() {
     });
 }
 
+// 图片点击放大灯箱
+function openLightbox(imgElement) {
+    if(!imgElement.src) return;
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    lightboxImg.src = imgElement.src;
+    lightbox.style.display = 'flex';
+}
 
-// 3. 增加与删除逻辑
+// 3. 增加、删除与通用复制逻辑
 function deleteBlock(btn) {
     if(confirm("确定要删除这个模块吗？")) {
         btn.closest('.draggable-item').remove();
@@ -358,16 +411,41 @@ function deleteBlock(btn) {
     }
 }
 
-// 生成随机ID防止图片Key冲突
+// 通用复制模块/大Section功能 (所有模块、卡片、大楼层均可复制)
+function copyBlock(btn) {
+    const item = btn.closest('.draggable-item');
+    const clone = item.cloneNode(true);
+    
+    // 重新为克隆出来的上传槽生成唯一 data-name 并清空旧图片显示状态
+    clone.querySelectorAll('.upload-slot').forEach(slot => {
+        slot.dataset.name = genID();
+        const img = slot.querySelector('img');
+        const span = slot.querySelector('span');
+        const clearBtn = slot.querySelector('.clear-img-btn');
+        const input = slot.querySelector('input');
+        
+        input.value = '';
+        img.src = '';
+        img.style.display = 'none';
+        span.style.display = 'flex';
+        if(clearBtn) clearBtn.style.display = 'none';
+    });
+
+    item.insertAdjacentElement('afterend', clone);
+    initSortable();
+    bindEditing();
+    triggerSave();
+}
+
 function genID() { return 'img_' + Date.now() + Math.floor(Math.random() * 1000); }
 
 function addCharacter() {
     const html = `
         <div class="character-card draggable-item">
-            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
             <div class="upload-slot" data-name="${genID()}">
                 <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传图片</span><img></label>
+                <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传图片</span><img onclick="openLightbox(this)"></label>
             </div>
             <h3 contenteditable="true">新角色名称</h3>
             <p contenteditable="true">角色描述内容...</p>
@@ -379,7 +457,7 @@ function addCharacter() {
 function addCCard() {
     const html = `
         <div class="c-card blue draggable-item">
-            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
             <h3 contenteditable="true">🔘 自定义标题</h3>
             <p contenteditable="true"><b>挑战：</b><br>描述问题...</p>
             <p contenteditable="true"><b>解决：</b><br>描述方案...</p>
@@ -391,7 +469,7 @@ function addCCard() {
 function addRoadmap() {
     const html = `
         <div class="road-card todo draggable-item">
-            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
             <div class="status" contenteditable="true">新状态</div>
             <h3 contenteditable="true">新任务节点</h3>
             <p contenteditable="true">详情 1<br>详情 2</p>
@@ -403,10 +481,10 @@ function addRoadmap() {
 function addProcess() {
     const html = `
         <div class="process-card draggable-item">
-            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
+            <div class="action-bar"><span class="drag-handle">⋮⋮ 拖动</span><button class="copy-btn" onclick="copyBlock(this)" title="复制卡片">📋</button><button class="delete-btn" onclick="deleteBlock(this)">✕</button></div>
             <div class="upload-slot" data-name="${genID()}">
                 <button class="clear-img-btn" onclick="clearImage(this, event)">✕</button>
-                <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传配图</span><img></label>
+                <label><input type="file" accept="image/*" onchange="previewImage(this)"><span contenteditable="true">点击上传配图</span><img onclick="openLightbox(this)"></label>
             </div>
             <h3 style="margin-top:20px;" contenteditable="true">新增阶段</h3>
             <p contenteditable="true">描述内容...</p>
@@ -418,7 +496,7 @@ function addProcess() {
 function addSection() {
     const html = `
         <div class="section draggable-item">
-            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
+            <div class="action-bar"><span class="drag-handle">✥ 拖动大模块</span><button class="copy-btn" onclick="copyBlock(this)" title="复制大模块">📋 复制</button><button class="delete-btn" onclick="deleteBlock(this)">🗑️ 删除</button></div>
             <div class="section-title" contenteditable="true">新自定义楼层</div>
             <div class="card">
                 <h3 contenteditable="true">在这里输入副标题</h3>
@@ -430,18 +508,14 @@ function addSection() {
 }
 
 
-// 4. 全局保存与恢复逻辑 (保存在 LocalStorage)
+// 4. 全局保存与恢复逻辑
 function triggerSave() {
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(savePageData, 1000);
 }
 
 function savePageData() {
-    // 拷贝整个文档主体
     const clone = document.body.cloneNode(true);
-    
-    // 在保存 HTML 前，把图片的 src 剥离出去（因为图片 base64 太长，我们单独存在 localStorage 的 img_xxx 里了）
-    // 这样能防止 HTML 字符串过长导致存储超出限制
     clone.querySelectorAll('.upload-slot img').forEach(img => {
         img.removeAttribute('src');
     });
@@ -452,33 +526,36 @@ function savePageData() {
     localStorage.setItem('page_header', headerHTML);
     localStorage.setItem('page_content', contentHTML);
 
-    // 显示提示窗
     const toast = document.getElementById('save-toast');
     toast.style.opacity = 1;
     setTimeout(() => toast.style.opacity = 0, 2000);
 }
 
-// 绑定输入监听
 function bindEditing() {
     document.querySelectorAll('[contenteditable="true"]').forEach(el => {
-        el.removeEventListener('input', triggerSave); // 防重复绑定
+        el.removeEventListener('input', triggerSave); 
         el.addEventListener('input', triggerSave);
     });
 }
 
-// 5. 网页加载初始化
+// 5. 汇报模式 & 导出PDF
+function togglePresentationMode() {
+    document.body.classList.toggle('presentation-mode');
+}
+
+function exportPDF() {
+    window.print();
+}
+
+// 6. 网页加载初始化
 window.onload = function() {
-    // 恢复排版和文字
     const savedHeader = localStorage.getItem('page_header');
     const savedContent = localStorage.getItem('page_content');
-    
+
     if (savedHeader) document.querySelector('.header').innerHTML = savedHeader;
     if (savedContent) document.querySelector('#main-content').innerHTML = savedContent;
 
-    // 恢复图片
     restoreImages();
-    
-    // 初始化功能
     initSortable();
     bindEditing();
 }
